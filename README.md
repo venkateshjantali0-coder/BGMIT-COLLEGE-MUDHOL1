@@ -56,6 +56,19 @@ To host this website live on the web for free using **GitHub Pages**, follow the
 
 ---
 
+### 💻 Local Hosting (Access from Mobile via IP Address)
+
+To test the mobile-responsive UI on your actual mobile phone, we have included a premium local hosting script:
+
+1. **Start the Server**: 
+   - Double-click the `run_server.bat` file in Windows Explorer, OR
+   - Run the script manually in your terminal: `python run_server.py`
+2. **Access the Portal**:
+   - On your Computer: Open `http://localhost:8000`
+   - On your Mobile: Connect to the same Wi-Fi network and visit **`http://10.122.153.1:8000`** (or the IP address printed on your server console!).
+
+---
+
 ## 📂 Project Structure
 
 ```
@@ -63,6 +76,8 @@ To host this website live on the web for free using **GitHub Pages**, follow the
 ├── vote.html        # Interactive Candidate Ballot and Receipt
 ├── style.css        # Premium Responsive Stylesheets (Glassmorphism & Themes)
 ├── app.js           # Dynamic JavaScript Logic (Verification, Session, & Balloting)
+├── run_server.py    # Local Web Server with Auto-IP Detection & Console Dashboard
+├── run_server.bat   # Windows Shortcut to start local web server instantly
 └── README.md        # Project Documentation
 ```
 
