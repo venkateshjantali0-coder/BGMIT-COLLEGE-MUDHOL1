@@ -375,6 +375,115 @@ function spawnConfetti() {
 }
 
 // ─────────────────────────────────────────────────────────────
+// MOBILE QUICK CONNECT LOGIC
+// ─────────────────────────────────────────────────────────────
+function initMobileQuickConnect() {
+  const quickBtnContainer = $('mobileQuickConnect');
+  const modal = $('mobileConnectModal');
+  const btnConnect = $('btnMobileConnect');
+  const btnClose = $('btnExitModal');
+  const backdrop = $('modalBackdrop');
+  const qrImg = $('qrCodeImage');
+  const spinner = $('qrSpinner');
+  const inputUrl = $('manualIpUrl');
+  const btnCopy = $('btnCopyUrl');
+  const copySuccess = $('copySuccessMsg');
+
+  if (!quickBtnContainer || !modal) return;
+
+  // Query server config to see if we're running on the local development server
+  fetch('/api/ip')
+    .then(response => response.json())
+    .then(data => {
+      if (data && data.url) {
+        // We are running on local server! Reveal the button
+        quickBtnContainer.classList.remove('hidden');
+
+        const wifiNote = document.querySelector('.wifi-note');
+
+        // Dynamic update function to get fresh tunnel URLs and fresh QR Codes
+        const updateMobileConnectData = () => {
+          spinner.classList.remove('hidden');
+          qrImg.classList.add('hidden');
+
+          fetch('/api/ip')
+            .then(res => res.json())
+            .then(latestData => {
+              if (latestData && latestData.url) {
+                const targetUrl = latestData.url;
+                inputUrl.value = targetUrl;
+
+                // Update Wi-Fi/Public tunnel note dynamically
+                if (wifiNote) {
+                  if (latestData.is_public) {
+                    wifiNote.innerHTML = '🟢 <strong>Secure Public Tunnel Active!</strong> Accessible from ANY network (Wi-Fi or Mobile Data).';
+                    wifiNote.style.color = '#2ed573';
+                  } else {
+                    wifiNote.innerHTML = '⚠️ Note: Your phone must be connected to the same Wi-Fi network as this computer.';
+                    wifiNote.style.color = '#ffaa44';
+                  }
+                }
+
+                // Try to load the locally served qrcode.png with timestamp cache buster
+                const localQrUrl = `/qrcode.png?t=${Date.now()}`;
+                qrImg.src = localQrUrl;
+
+                qrImg.onerror = () => {
+                  // Fallback to public QR API if local file fails to load
+                  const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(targetUrl)}`;
+                  qrImg.src = qrApiUrl;
+                };
+              }
+            })
+            .catch(err => {
+              console.error('Error fetching dynamic mobile connect details:', err);
+            });
+        };
+
+        // Pre-load QR Code image success handler
+        qrImg.onload = () => {
+          spinner.classList.add('hidden');
+          qrImg.classList.remove('hidden');
+        };
+
+        // Open modal event (fetches latest active public tunnel details dynamically!)
+        btnConnect.addEventListener('click', () => {
+          updateMobileConnectData();
+          modal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        });
+
+        // Close modal events
+        const closeModal = () => {
+          modal.classList.add('hidden');
+          document.body.style.overflow = '';
+          copySuccess.classList.add('hidden');
+        };
+
+        btnClose.addEventListener('click', closeModal);
+        backdrop.addEventListener('click', closeModal);
+
+        // Copy URL event
+        btnCopy.addEventListener('click', () => {
+          inputUrl.select();
+          inputUrl.setSelectionRange(0, 99999); // for mobile devices
+          navigator.clipboard.writeText(inputUrl.value)
+            .then(() => {
+              copySuccess.classList.remove('hidden');
+              setTimeout(() => {
+                copySuccess.classList.add('hidden');
+              }, 3000);
+            });
+        });
+      }
+    })
+    .catch(err => {
+      // Ignore when not running on the local server (e.g. running on GitHub pages)
+      console.log('Mobile Connect disabled: Not running on local server.');
+    });
+}
+
+// ─────────────────────────────────────────────────────────────
 // INIT
 // ─────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -382,4 +491,5 @@ document.addEventListener('DOMContentLoaded', () => {
   createParticles();
   initLoginPage();
   initVotePage();
+  initMobileQuickConnect();
 });

@@ -161,6 +161,43 @@
     <p>© 2026 BGMIT Commission of India · All rights reserved · <strong>1098</strong> National Voter Helpline</p>
   </footer>
 
+  <!-- Floating Mobile Quick Connect Button -->
+  <div id="mobileQuickConnect" class="mobile-quick-connect hidden">
+    <button id="btnMobileConnect" class="btn-quick-connect" title="Open on Mobile Phone">
+      <span class="connect-icon">📱</span>
+      <span class="connect-text">Open on Mobile</span>
+    </button>
+  </div>
+
+  <!-- Mobile Quick Connect Modal -->
+  <div id="mobileConnectModal" class="quick-modal hidden">
+
+    <div class="quick-modal-backdrop" id="modalBackdrop"></div>
+    <div class="quick-modal-content glass-card">
+      <button class="quick-modal-close" id="btnExitModal">&times;</button>
+      <div class="quick-modal-header">
+        <h3>📱 Open on Mobile Device</h3>
+        <p>Scan this QR code with your phone camera to open the election portal instantly!</p>
+      </div>
+      <div class="qr-container">
+        <div class="qr-spinner" id="qrSpinner">
+          <div class="spinner-ring"></div>
+          <span>Generating QR Code...</span>
+        </div>
+        <img id="qrCodeImage" class="qr-code-img hidden" alt="Mobile QR Code" />
+      </div>
+      <div class="manual-link-container">
+        <p class="manual-label">Or open this URL on your phone's browser:</p>
+        <div class="link-copy-box">
+          <input type="text" id="manualIpUrl" readonly />
+          <button id="btnCopyUrl" class="btn-copy-url" title="Copy URL">📋</button>
+        </div>
+        <span class="copy-success hidden" id="copySuccessMsg">✓ Link copied to clipboard!</span>
+      </div>
+      <p class="wifi-note">⚠️ Note: Your phone must be connected to the same Wi-Fi network as this computer.</p>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 
